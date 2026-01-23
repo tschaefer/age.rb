@@ -12,7 +12,7 @@ Dir.chdir(__dir__) do
   abort 'age.go not found in ext directory. The gem source files may be corrupted.' unless File.exist?('age.go')
 
   output_path = File.join('..', 'age.so')
-  unless system(go_bin, 'build', '-o', output_path, '-buildmode=c-shared', 'age.go')
+  unless system(go_bin, 'build', '-o', output_path, '-buildmode=c-shared', '-ldflags=-s -w', 'age.go')
     abort 'Failed to build CGO shared library. Ensure Go is properly installed and dependencies are available.'
   end
 end
