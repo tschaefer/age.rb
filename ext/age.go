@@ -27,7 +27,6 @@ import (
 	"unsafe"
 
 	"filippo.io/age"
-	"filippo.io/age/agessh"
 	"filippo.io/age/armor"
 )
 
@@ -102,16 +101,13 @@ func encrypt(pubKeyStrs *C.char, input *C.AgeInput, output *C.AgeOutput, armored
 		var pubKey age.Recipient
 		var err error
 
-		if strings.HasPrefix(pubKeyStr, "age1pq1") {
-			pubKey, err = age.ParseHybridRecipient(pubKeyStr)
-			if err != nil {
-				return C.CString("Error parsing hybrid public key: " + err.Error())
-			}
-		} else {
-			pubKey, err = age.ParseX25519Recipient(pubKeyStr)
-			if err != nil {
-				return C.CString("Error parsing public key: " + err.Error())
-			}
+		if !strings.HasPrefix(pubKeyStr, "age1pq1") && !strings.HasPrefix(pubKeyStr, "age1tagpq1") {
+			return C.CString("Error invalid post-quantum public key.")
+		}
+
+		pubKey, err = age.ParseHybridRecipient(pubKeyStr)
+		if err != nil {
+			return C.CString("Error parsing public key: " + err.Error())
 		}
 		recipients = append(recipients, pubKey)
 	}
@@ -128,16 +124,13 @@ func decrypt(privKeyStrs *C.char, input *C.AgeInput, output *C.AgeOutput, armore
 		var privKey age.Identity
 		var err error
 
-		if strings.HasPrefix(privKeyStr, "AGE-SECRET-KEY-PQ") {
-			privKey, err = age.ParseHybridIdentity(privKeyStr)
-			if err != nil {
-				return C.CString("Error parsing hybrid private key: " + err.Error())
-			}
-		} else {
-			privKey, err = age.ParseX25519Identity(privKeyStr)
-			if err != nil {
-				return C.CString("Error parsing private key: " + err.Error())
-			}
+		if !strings.HasPrefix(privKeyStr, "AGE-SECRET-KEY-PQ") {
+			return C.CString("Error invalid post-quantum private key.")
+		}
+
+		privKey, err = age.ParseHybridIdentity(privKeyStr)
+		if err != nil {
+			return C.CString("Error parsing private key: " + err.Error())
 		}
 		identities = append(identities, privKey)
 	}
@@ -146,25 +139,16 @@ func decrypt(privKeyStrs *C.char, input *C.AgeInput, output *C.AgeOutput, armore
 }
 
 //export generate_keypair
-func generate_keypair(keypair *C.AgeKeyPair, pq C.int) *C.char {
+func generate_keypair(keypair *C.AgeKeyPair) *C.char {
 	var pubKey string
 	var privKey string
 
-	if pq != 0 {
-		identity, err := age.GenerateHybridIdentity()
-		if err != nil {
-			return C.CString("Error generating hybrid keypair: " + err.Error())
-		}
-		pubKey = identity.Recipient().String()
-		privKey = identity.String()
-	} else {
-		identity, err := age.GenerateX25519Identity()
-		if err != nil {
-			return C.CString("Error generating keypair: " + err.Error())
-		}
-		pubKey = identity.Recipient().String()
-		privKey = identity.String()
+	identity, err := age.GenerateHybridIdentity()
+	if err != nil {
+		return C.CString("Error generating hybrid keypair: " + err.Error())
 	}
+	pubKey = identity.Recipient().String()
+	privKey = identity.String()
 
 	*keypair.pubkey = C.CString(pubKey)
 	*keypair.privkey = C.CString(privKey)
@@ -190,38 +174,6 @@ func decrypt_with_passphrase(passphrase *C.char, input *C.AgeInput, output *C.Ag
 	}
 
 	return __performDecryption(input, output, armored, identity)
-}
-
-//export encrypt_with_ssh_keys
-func encrypt_with_ssh_keys(sshPubKeyStrs *C.char, input *C.AgeInput, output *C.AgeOutput, armored C.int) *C.char {
-	sshPubKeyStrList := strings.Split(C.GoString(sshPubKeyStrs), ",")
-	recipients := []age.Recipient{}
-
-	for _, sshPubKeyStr := range sshPubKeyStrList {
-		recipient, err := agessh.ParseRecipient(sshPubKeyStr)
-		if err != nil {
-			return C.CString("Error parsing SSH public key: " + err.Error())
-		}
-		recipients = append(recipients, recipient)
-	}
-
-	return __performEncryption(input, output, armored, recipients...)
-}
-
-//export decrypt_with_ssh_keys
-func decrypt_with_ssh_keys(sshPrivKeyStrs *C.char, input *C.AgeInput, output *C.AgeOutput, armored C.int) *C.char {
-	sshPrivKeyStrList := strings.Split(C.GoString(sshPrivKeyStrs), ",")
-	identities := []age.Identity{}
-
-	for _, sshPrivKeyStr := range sshPrivKeyStrList {
-		identity, err := agessh.ParseIdentity([]byte(sshPrivKeyStr))
-		if err != nil {
-			return C.CString("Error parsing SSH private key: " + err.Error())
-		}
-		identities = append(identities, identity)
-	}
-
-	return __performDecryption(input, output, armored, identities...)
 }
 
 //export free_memory

@@ -54,21 +54,6 @@ module Age
     end
 
     ##
-    # Encrypts plain data using the provided SSH public keys.
-    #
-    # @param ssh_pubkeys [Array<String>] List of SSH public keys (ssh-rsa, ssh-ed25519).
-    # @param plain [Bytes] Plain data to encrypt.
-    # @param armor [Boolean] Whether to armor the output.
-    #
-    # @return [Bytes] Encrypted data.
-    def encrypt_with_ssh_keys(ssh_pubkeys, plain, armor: false)
-      ssh_pubkeys = ssh_pubkeys.join(',') if ssh_pubkeys.is_a?(Array)
-      perform_encryption(plain) do |input, output|
-        Age::Bindings.encrypt_with_ssh_keys(ssh_pubkeys, input, output, armor ? 1 : 0)
-      end
-    end
-
-    ##
     # Decrypts encrypted data using the provided age private keys.
     #
     # @param privkeys [Array<String>] List of age private keys.
@@ -94,21 +79,6 @@ module Age
     def decrypt_with_passphrase(passphrase, encrypted, armor: false)
       perform_decryption(encrypted) do |input, output|
         Age::Bindings.decrypt_with_passphrase(passphrase, input, output, armor ? 1 : 0)
-      end
-    end
-
-    ##
-    # Decrypts encrypted data using the provided SSH private keys.
-    #
-    # @param ssh_privkeys [Array<String>] List of SSH private keys (ssh-rsa, ssh-ed25519).
-    # @param encrypted [Bytes] Encrypted data to decrypt.
-    # @param armor [Boolean] Whether the input is armored.
-    #
-    # @return [Bytes] Decrypted plain data.
-    def decrypt_with_ssh_keys(ssh_privkeys, encrypted, armor: false)
-      ssh_privkeys = ssh_privkeys.join(',') if ssh_privkeys.is_a?(Array)
-      perform_decryption(encrypted) do |input, output|
-        Age::Bindings.decrypt_with_ssh_keys(ssh_privkeys, input, output, armor ? 1 : 0)
       end
     end
 
@@ -141,21 +111,6 @@ module Age
       end
     end
 
-    ##
-    # Encrypts a file using the provided SSH public keys.
-    #
-    # @param ssh_pubkeys [Array<String>] List of SSH public keys (ssh-rsa, ssh-ed25519).
-    # @param infile [String] Input file path.
-    # @param outfile [String, nil] Output file path. If nil, appends `.age` to infile.
-    # @param armor [Boolean] Whether to armor the output.
-    #
-    # @return [void]
-    def encrypt_file_with_ssh_keys(ssh_pubkeys, infile, outfile = nil, armor: false)
-      perform_file_encryption(infile, outfile) do |plain|
-        encrypt_with_ssh_keys(ssh_pubkeys, plain, armor:)
-      end
-    end
-
     ## Decrypts a file using the provided age private keys.
     #
     # @param privkeys [Array<String>] List of age private keys.
@@ -184,33 +139,17 @@ module Age
     end
 
     ##
-    # Decrypts a file using the provided SSH private keys.
-    #
-    # @param ssh_privkeys [Array<String>] List of SSH private keys (ssh-rsa, ssh-ed25519).
-    # @param infile [String] Input file path.
-    # @param outfile [String, nil] Output file path. If nil, removes `.age` from infile.
-    #
-    # @return [void]
-    def decrypt_file_with_ssh_keys(ssh_privkeys, infile, outfile = nil)
-      perform_file_decryption(infile, outfile) do |encrypted, armor|
-        decrypt_with_ssh_keys(ssh_privkeys, encrypted, armor:)
-      end
-    end
-
-    ##
     # Generates a new age key pair.
     #
-    # @param postquantum [Boolean] Whether to generate a post-quantum key pair.
-    #
     # @return [Hash{Symbol => String}] A hash containing :public_key and :private_key.
-    def generate_keypair(postquantum: false)
+    def generate_keypair
       pubkey_ptr = FFI::MemoryPointer.new(:pointer)
       privkey_ptr = FFI::MemoryPointer.new(:pointer)
       keypair = Age::Bindings::AgeKeyPair.new
       keypair[:public_key] = pubkey_ptr
       keypair[:private_key] = privkey_ptr
 
-      err_ptr = Age::Bindings.generate_keypair(keypair, postquantum ? 1 : 0)
+      err_ptr = Age::Bindings.generate_keypair(keypair)
       unless err_ptr.null?
         err_msg = read_string_from_pointer(err_ptr)
         raise GenerateKeyPairError, err_msg

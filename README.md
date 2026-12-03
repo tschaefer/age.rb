@@ -22,9 +22,9 @@ capabilities.
 
 ## Features
 
-- **Encrypt and decrypt data** using age public/private key pairs, passphrase, and SSH keys
+- **Encrypt and decrypt data** using age public/private key pairs and passphrase
 - **Encrypt and decrypt files** directly
-- **Generate age keypairs** programmatically, optionally with post-quantum keys
+- **Generate age post-quantum keypairs** programmatically
 - **Multiple recipients and identies** support for encryption and decryption
 - **ASCII armor format** support for text-safe encrypted output
 - **FFI-based** integration with Go's age implementation
@@ -32,8 +32,8 @@ capabilities.
 
 ## Requirements
 
-- Go >= 1.25 (for building the Go extension)
-- Ruby >= 3.2.3
+- Go >= 1.27 (for building the Go extension)
+- Ruby >= 3.3
 - libffi-dev (for FFI support)
 
 ## Installation
@@ -79,13 +79,13 @@ gem install age.rb
 ```ruby
 require 'age'
 
-keypair = Age.generate_keypair(postquantum: true)
+keypair = Age.generate_keypair
 # => { public_key: "age1pq1...", private_key: "AGE-SECRET-KEY-PQ..." }
 
-encrypted = Age.encrypt('Hello, Age!', [keypair[:public_key]], armor: true)
+encrypted = Age.encrypt(keypair[:public_key], 'Hello, Age!, 'armor: true)
 # => ASCII armored encrypted string
 
-Age.decrypt(encrypted, keypair[:private_key], armor: true)
+Age.decrypt(keypair[:private_key], encrypted, armor: true)
 # => "Hello, Age!"
 ```
 
@@ -135,16 +135,14 @@ shared library (`age.so`). The Go code wraps the
 [filippo.io/age](https://filippo.io/age) package and exposes C-compatible
 functions for:
 
-- Encrypting data with age public keys, passphrases, and SSH keys (binary and ASCII armor formats)
-- Decrypting data with age private keys, passphrases, and SSH keys (binary and ASCII armor formats)
+- Encrypting data with age public keys and passphrases
+- Decrypting data with age private keys and passphrases
 - Generating age keypairs
 - Memory management
 
 The Ruby code provides a clean, idiomatic interface to these functions with
-proper error handling and memory cleanup. SSH key support is provided by the
-[filippo.io/age/agessh](https://pkg.go.dev/filippo.io/age/agessh) package.
-ASCII armor support is provided by the
-[filippo.io/age/armor](https://pkg.go.dev/filippo.io/age/armor) package.
+proper error handling and memory cleanup. ASCII armor support is provided by
+the [filippo.io/age/armor](https://pkg.go.dev/filippo.io/age/armor) package.
 
 ## Contributing
 

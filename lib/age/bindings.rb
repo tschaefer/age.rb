@@ -35,9 +35,7 @@ module Age
     attach_function :decrypt, [:string, AgeInput.by_ref, AgeOutput.by_ref, :int], :pointer
     attach_function :encrypt_with_passphrase, [:string, AgeInput.by_ref, AgeOutput.by_ref, :int], :pointer
     attach_function :decrypt_with_passphrase, [:string, AgeInput.by_ref, AgeOutput.by_ref, :int], :pointer
-    attach_function :encrypt_with_ssh_keys, [:string, AgeInput.by_ref, AgeOutput.by_ref, :int], :pointer
-    attach_function :decrypt_with_ssh_keys, [:string, AgeInput.by_ref, AgeOutput.by_ref, :int], :pointer
-    attach_function :generate_keypair, [AgeKeyPair.by_ref, :int], :pointer
+    attach_function :generate_keypair, [AgeKeyPair.by_ref], :pointer
     attach_function :free_memory, [:pointer], :void
   end
 end
