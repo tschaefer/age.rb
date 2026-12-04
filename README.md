@@ -20,6 +20,12 @@ Age is a simple, modern, and secure file encryption tool, format, and Go
 library. This gem provides a Ruby interface to age's encryption and decryption
 capabilities.
 
+## Deprecation warning
+
+> [!WARNING]
+> With age v1.4.0 the usage of legacy keys is deprecated and blamed, and will
+> be removed in a future version.
+
 ## Features
 
 - **Encrypt and decrypt data** using age public/private key pairs, passphrase, and SSH keys
@@ -32,8 +38,8 @@ capabilities.
 
 ## Requirements
 
-- Go >= 1.25 (for building the Go extension)
-- Ruby >= 3.2.3
+- Go >= 1.27 (for building the Go extension)
+- Ruby >= 3.3.14
 - libffi-dev (for FFI support)
 
 ## Installation
