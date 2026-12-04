@@ -2,13 +2,14 @@
 
 require 'tempfile'
 require 'fileutils'
+require 'stringio'
 
 require 'age'
 
 RSpec.describe Age do
   describe '.generate_keypair' do
-    it 'returns a hash with public and private keys' do
-      keypair = described_class.generate_keypair
+    it 'returns a hash with public and private post-quantum keys' do
+      keypair = described_class.generate_keypair(postquantum: true)
       expect(keypair).to be_a(Hash)
       expect(keypair).to have_key(:public_key)
       expect(keypair).to have_key(:private_key)
@@ -28,7 +29,7 @@ RSpec.describe Age do
     end
 
     context 'with valid recipient' do
-      let(:recipient) { described_class.generate_keypair[:public_key] }
+      let(:recipient) { described_class.generate_keypair(postquantum: true)[:public_key] }
       let(:plain_text) { 'Hello, World!' }
 
       it 'returns encrypted text' do
@@ -39,7 +40,7 @@ RSpec.describe Age do
     end
 
     context 'with empty plain text' do
-      let(:recipient) { described_class.generate_keypair[:public_key] }
+      let(:recipient) { described_class.generate_keypair(postquantum: true)[:public_key] }
 
       it 'returns encrypted empty string' do
         encrypted = described_class.encrypt(recipient, '')
@@ -51,7 +52,7 @@ RSpec.describe Age do
     context 'with multiple valid recipients' do
       let(:recipients) do
         keys = []
-        3.times { keys << described_class.generate_keypair[:public_key] }
+        3.times { keys << described_class.generate_keypair(postquantum: true)[:public_key] }
 
         keys
       end
@@ -65,7 +66,7 @@ RSpec.describe Age do
     end
 
     context 'when armored is requested' do
-      let(:recipient) { described_class.generate_keypair[:public_key] }
+      let(:recipient) { described_class.generate_keypair(postquantum: true)[:public_key] }
       let(:plain_text) { 'Hello, Armored!' }
 
       it 'returns armored encrypted text' do
@@ -79,7 +80,7 @@ RSpec.describe Age do
 
   describe '.decrypt' do
     context 'with invalid private key' do
-      let(:recipient) { described_class.generate_keypair[:public_key] }
+      let(:recipient) { described_class.generate_keypair(postquantum: true)[:public_key] }
       let(:plain_text) { 'Hello, World!' }
       let(:encrypted_text) { described_class.encrypt(recipient, plain_text) }
 
@@ -90,7 +91,7 @@ RSpec.describe Age do
     end
 
     context 'with valid private key' do
-      let(:keypair) { described_class.generate_keypair }
+      let(:keypair) { described_class.generate_keypair(postquantum: true) }
       let(:plain_text) { 'Hello, World!' }
       let(:encrypted_text) { described_class.encrypt(keypair[:public_key], plain_text) }
 
@@ -101,7 +102,7 @@ RSpec.describe Age do
     end
 
     context 'when armored encrypted text is provided and armor is not requested' do
-      let(:keypair) { described_class.generate_keypair }
+      let(:keypair) { described_class.generate_keypair(postquantum: true) }
       let(:plain_text) { 'Hello, Armored!' }
       let(:encrypted_text) do
         described_class.encrypt(keypair[:public_key], plain_text, armor: true)
@@ -114,7 +115,7 @@ RSpec.describe Age do
     end
 
     context 'when armored encrypted text is provided and armor is requested' do
-      let(:keypair) { described_class.generate_keypair }
+      let(:keypair) { described_class.generate_keypair(postquantum: true) }
       let(:plain_text) { 'Hello, Armored!' }
       let(:encrypted_text) do
         described_class.encrypt(keypair[:public_key], plain_text, armor: true)
@@ -128,7 +129,7 @@ RSpec.describe Age do
   end
 
   describe '.encrypt_file' do
-    let(:recipient) { described_class.generate_keypair[:public_key] }
+    let(:recipient) { described_class.generate_keypair(postquantum: true)[:public_key] }
     let(:plain_text) { 'Hello, File!' }
     let(:input_file_path) { Tempfile.new.path }
     let(:output_file_path) { Tempfile.new.path }
@@ -159,7 +160,7 @@ RSpec.describe Age do
   end
 
   describe '.decrypt_file' do
-    let(:keypair) { described_class.generate_keypair }
+    let(:keypair) { described_class.generate_keypair(postquantum: true) }
     let(:plain_text) { 'Hello, File!' }
     let(:input_file_path) { Tempfile.new.path }
     let(:encrypted_file_path) { Tempfile.new.path }
