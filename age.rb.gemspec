@@ -20,7 +20,7 @@ Gem::Specification.new do |spec|
   spec.files                 = Dir['lib/**/*', 'ext/**/*']
   spec.extensions            = ['ext/extconf.rb']
   spec.require_paths         = ['lib']
-  spec.required_ruby_version = '>= 3.2.3'
+  spec.required_ruby_version = '>= 3.3.14'
 
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.metadata['source_code_uri']       = 'https://github.com/tschaefer/age.rb'
