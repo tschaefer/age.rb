@@ -22,7 +22,9 @@ import "C"
 
 import (
 	"bytes"
+	"fmt"
 	"io"
+	"os"
 	"strings"
 	"unsafe"
 
@@ -102,13 +104,14 @@ func encrypt(pubKeyStrs *C.char, input *C.AgeInput, output *C.AgeOutput, armored
 		var pubKey age.Recipient
 		var err error
 
-		if strings.HasPrefix(pubKeyStr, "age1pq1") {
+		if strings.HasPrefix(pubKeyStr, "age1pq1") || strings.HasPrefix(pubKeyStr, "age1tagpq1") {
 			pubKey, err = age.ParseHybridRecipient(pubKeyStr)
 			if err != nil {
 				return C.CString("Error parsing hybrid public key: " + err.Error())
 			}
 		} else {
-			pubKey, err = age.ParseX25519Recipient(pubKeyStr)
+			fmt.Fprintf(os.Stderr, "Deprecated: X25519 keys are not post-quantum. See https://age-encryption.org/pq-warning\n")
+			pubKey, err = age.ParseX25519Recipient(pubKeyStr) //nolint:staticcheck
 			if err != nil {
 				return C.CString("Error parsing public key: " + err.Error())
 			}
@@ -158,7 +161,8 @@ func generate_keypair(keypair *C.AgeKeyPair, pq C.int) *C.char {
 		pubKey = identity.Recipient().String()
 		privKey = identity.String()
 	} else {
-		identity, err := age.GenerateX25519Identity()
+		fmt.Fprintf(os.Stderr, "Deprecated: X25519 keys are not post-quantum. See https://age-encryption.org/pq-warning\n")
+		identity, err := age.GenerateX25519Identity() //nolint:staticcheck
 		if err != nil {
 			return C.CString("Error generating keypair: " + err.Error())
 		}
@@ -198,7 +202,8 @@ func encrypt_with_ssh_keys(sshPubKeyStrs *C.char, input *C.AgeInput, output *C.A
 	recipients := []age.Recipient{}
 
 	for _, sshPubKeyStr := range sshPubKeyStrList {
-		recipient, err := agessh.ParseRecipient(sshPubKeyStr)
+		fmt.Fprintf(os.Stderr, "Deprecated: SSH keys are not post-quantum. See https://age-encryption.org/pq-warning\n")
+		recipient, err := agessh.ParseRecipient(sshPubKeyStr) //nolint:staticcheck
 		if err != nil {
 			return C.CString("Error parsing SSH public key: " + err.Error())
 		}
